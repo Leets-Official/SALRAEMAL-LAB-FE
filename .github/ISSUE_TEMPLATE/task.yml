@@ -1,0 +1,45 @@
+name: 작업
+description: 기능·컴포넌트·설정·문서 작업을 시작할 때 작성합니다.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        제목은 `feat: 공통 Button 구현`처럼 작성하고 본인을 Assignee로 지정해 주세요.
+        생성된 이슈 번호로 `develop`에서 작업 브랜치를 만듭니다. 예: `feat/12-common-button`
+  - type: dropdown
+    id: category
+    attributes:
+      label: 작업 유형
+      options:
+        - feat
+        - fix
+        - refactor
+        - style
+        - test
+        - docs
+        - chore
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 작업 목적
+      description: 어떤 문제를 해결하거나 어떤 동작을 추가하나요?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 작업 범위와 완료 조건
+      description: 구현·확인할 항목을 체크리스트로 작성합니다. 범위가 크면 여러 이슈 또는 PR로 나눕니다.
+      placeholder: |
+        - [ ] Button의 기본·disabled·loading 상태 구현
+        - [ ] Storybook에 상태별 예제 등록
+        - [ ] 키보드 조작 확인
+    validations:
+      required: true
+  - type: textarea
+    id: coordination
+    attributes:
+      label: 관련 자료와 협의 사항
+      description: 피그마·명세·선행 이슈 링크, 공통 파일 변경, 다른 담당자와 조율할 내용을 적습니다. 없으면 생략합니다.

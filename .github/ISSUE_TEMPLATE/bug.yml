@@ -1,0 +1,35 @@
+name: 버그 수정
+description: 재현 가능한 문제와 수정 완료 조건을 기록합니다.
+title: 'fix: '
+body:
+  - type: markdown
+    attributes:
+      value: 수정 작업을 맡을 때 본인을 Assignee로 지정하고 `fix/이슈번호-설명` 브랜치를 만들어 주세요.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 현재 동작과 기대 동작
+      placeholder: |
+        현재: 모달을 닫으면 키보드 포커스가 사라짐
+        기대: 모달을 열었던 버튼으로 포커스 복원
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 재현 방법과 환경
+      description: 재현 순서, 브라우저·기기, 필요한 로그인 상태 등을 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 수정 완료 조건
+      description: 수정 후 확인할 동작을 체크리스트로 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 자료
+      description: 스크린샷, 오류 메시지, 관련 이슈를 추가합니다. 토큰이나 개인정보는 제외해 주세요.
