@@ -4,6 +4,8 @@ Leets 8기 최종 프로젝트 **살래말랩** Frontend.
 
 작업 시작 전 [협업 규칙](CONTRIBUTING.md)을 확인합니다. 이슈 생성 → 이슈 번호 기반 작업 브랜치 → `develop` 대상 PR → 상호 리뷰 순서로 진행하며, `main` 반영은 팀 배포 합의 후 진행합니다.
 
+구현 시에는 [개발 지침](docs/engineering/development.md), [공통 UI 지침](docs/engineering/components.md), [검증 지침](docs/engineering/verification.md)을 확인합니다. AI 작업 진입점은 [AGENTS.md](AGENTS.md)이며, [UNIPIE 설정 비교](docs/engineering/reference-review.md)에 참고한 항목과 도입 판단을 정리했습니다.
+
 ## 시작하기
 
 Node 버전은 `.nvmrc`, npm 버전은 `package.json`의 `packageManager`를 기준으로 맞춥니다.
