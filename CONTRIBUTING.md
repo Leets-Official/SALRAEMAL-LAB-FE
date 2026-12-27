@@ -1,5 +1,7 @@
 # 협업 규칙
 
+Markdown 문서의 위치·구조·갱신 기준과 CLI로 이슈·PR 본문을 작성하는 방법은 [문서 작성 규칙](docs/engineering/writing.md)을 따릅니다.
+
 ## 작업 흐름
 
 1. 작업 시작 전에 담당자가 GitHub Issue 템플릿으로 이슈를 작성하고 본인을 Assignee로 지정합니다.

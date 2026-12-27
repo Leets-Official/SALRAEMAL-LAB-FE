@@ -8,6 +8,8 @@ Leets 8기 최종 프로젝트 **살래말랩** Frontend.
 
 ## 시작하기
 
+문서를 추가하거나 수정할 때는 [문서 작성 규칙](docs/engineering/writing.md)을 따릅니다.
+
 Node 버전은 `.nvmrc`, npm 버전은 `package.json`의 `packageManager`를 기준으로 맞춥니다.
 
 ```bash

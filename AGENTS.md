@@ -10,6 +10,7 @@
 | 공통 UI·Storybook·접근성     | [공통 UI 지침](docs/engineering/components.md)    |
 | 검사·디버깅·CI 한계          | [검증 지침](docs/engineering/verification.md)     |
 | UNIPIE 비교와 도입 판단      | [설정 비교](docs/engineering/reference-review.md) |
+| Markdown·이슈·PR 본문 작성   | [문서 작성 규칙](docs/engineering/writing.md)     |
 
 - npm과 기존 lockfile을 사용합니다. 실행 환경 버전은 `.nvmrc`와 `package.json`을 확인합니다.
 - 기획 구현은 최신 기능 명세서와 변경된 wire flow를 확인합니다. IA는 변경 미반영 상태이므로 충돌 시 이를 근거로 동작을 확정하지 않습니다. 접근하지 못한 자료는 읽었다고 보고하지 않습니다.
