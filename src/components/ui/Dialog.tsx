@@ -28,7 +28,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         {...props}
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]',
+          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain wrap-anywhere',
           className,
         )}
       >
@@ -45,7 +45,7 @@ export function DialogBody({ className, ...props }: ComponentPropsWithRef<'div'>
       {...props}
       data-slot="dialog-body"
       className={cn(
-        'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]',
+        'min-h-0 min-w-0 flex-1 scrollbar-gutter-stable overflow-y-auto overscroll-contain',
         className,
       )}
     />
