@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { DeleteComparisonDialog } from './DeleteComparisonDialog'
 
@@ -67,5 +68,52 @@ export const Keyboard: Story = {
     await expect(args.onConfirm).toHaveBeenCalledOnce()
     await userEvent.keyboard('{Escape}')
     await expect(args.onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+  },
+}
+
+export const Deleting: Story = {
+  args: { isDeleting: true },
+  play: async ({ canvasElement, args }) => {
+    const { dialog, cancel, confirm } = await findDialog(canvasElement)
+    await expect(confirm).toBeDisabled()
+    await expect(confirm).toHaveAttribute('aria-busy', 'true')
+    await expect(cancel).toHaveAttribute('aria-disabled', 'true')
+    await waitFor(() => expect(cancel).toHaveFocus())
+    await userEvent.tab()
+    await expect(cancel).toHaveFocus()
+
+    await userEvent.click(confirm, { pointerEventsCheck: 0 })
+    await userEvent.click(cancel)
+    await userEvent.keyboard('{Escape}')
+    const overlay = canvasElement.ownerDocument.querySelector('[data-slot="dialog-overlay"]')
+    if (!(overlay instanceof HTMLElement)) throw new Error('Dialog overlay가 없습니다.')
+    await userEvent.click(overlay)
+
+    await expect(args.onConfirm).not.toHaveBeenCalled()
+    await expect(args.onOpenChange).not.toHaveBeenCalled()
+    await expect(dialog).toBeInTheDocument()
+  },
+}
+
+export const FocusWhenDeletingStarts: Story = {
+  render: function Render(args) {
+    const [isDeleting, setIsDeleting] = useState(false)
+    return (
+      <DeleteComparisonDialog
+        {...args}
+        isDeleting={isDeleting}
+        onConfirm={() => {
+          args.onConfirm()
+          setIsDeleting(true)
+        }}
+      />
+    )
+  },
+  play: async ({ canvasElement, args }) => {
+    const { cancel, confirm } = await findDialog(canvasElement)
+    await userEvent.dblClick(confirm)
+    await expect(args.onConfirm).toHaveBeenCalledOnce()
+    await expect(confirm).toBeDisabled()
+    await waitFor(() => expect(cancel).toHaveFocus())
   },
 }

@@ -68,6 +68,20 @@ function setup(canvasElement: HTMLElement) {
 
 export const Default: Story = {}
 
+export const FiltersByStatus: Story = {
+  play: async ({ canvasElement }) => {
+    const { expectTitles, filterButton } = setup(canvasElement)
+
+    await expectTitles(SHOES, OUTER, BAG)
+    await userEvent.click(filterButton('초안'))
+    await expectTitles(SHOES)
+    await userEvent.click(filterButton('발행'))
+    await expectTitles(OUTER, BAG)
+    await userEvent.click(filterButton('전체'))
+    await expectTitles(SHOES, OUTER, BAG)
+  },
+}
+
 export const CancelKeepsList: Story = {
   play: async ({ canvasElement }) => {
     const { deleteButton, openDialog, expectClosedWithFocus, deleteComparison, expectTitles } =
@@ -108,6 +122,24 @@ export const ConsecutiveDelete: Story = {
       'href',
       '/comparisons/edit',
     )
+  },
+}
+
+export const RapidConfirmDeletesOnce: Story = {
+  play: async ({ canvasElement }) => {
+    const { openDialog, expectClosedWithFocus, deleteComparison, expectTitles, canvas } =
+      setup(canvasElement)
+
+    const { confirm } = await openDialog(OUTER)
+    // 리렌더링 전에 연속으로 발생하는 클릭을 재현함
+    confirm.click()
+    confirm.click()
+    confirm.click()
+    await expectClosedWithFocus(() => canvas.getByRole('heading', { name: '내 비교 페이지' }))
+    await expectTitles(SHOES, BAG)
+
+    await deleteComparison(BAG)
+    await expectTitles(SHOES)
   },
 }
 
