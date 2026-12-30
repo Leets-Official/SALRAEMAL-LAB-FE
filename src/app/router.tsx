@@ -1,13 +1,13 @@
 import { createBrowserRouter } from 'react-router'
 import App from '@/App'
-import ComparisonDetailPage from '@/pages/Comparison/ComparisonDetailPage'
-import ComparisonEditPage from '@/pages/Comparison/ComparisonEditPage'
-import ComparisonListPage from '@/pages/Comparison/ComparisonListPage'
+import ComparisonDetailPage from '@/pages/comparison/ComparisonDetailPage'
+import ComparisonEditPage from '@/pages/comparison/ComparisonEditPage'
+import ComparisonListPage from '@/pages/comparison/ComparisonListPage'
 import LoginPage from '@/pages/login/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
-import ProductComparisonPage from '@/pages/Comparison/ProductComparisonPage'
+import ProductComparisonPage from '@/pages/comparison/ProductComparisonPage'
 import RouteErrorPage from '@/pages/RouteErrorPage'
-import SharedComparisonPage from '@/pages/Comparison/SharedComparisonPage'
+import SharedComparisonPage from '@/pages/comparison/SharedComparisonPage'
 
 export const router = createBrowserRouter([
   {
