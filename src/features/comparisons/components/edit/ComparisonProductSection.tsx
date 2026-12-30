@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Button } from '@/components/ui/Button'
-import type { ComparisonProduct } from '../types'
+import type { ComparisonProduct } from '../../types'
 import { ComparisonProductCard } from './ComparisonProductCard'
 
 export type ComparisonProductSectionProps = {

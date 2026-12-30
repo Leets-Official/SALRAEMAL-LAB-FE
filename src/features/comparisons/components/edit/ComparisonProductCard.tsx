@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/Button'
-import type { ComparisonProduct } from '../types'
+import type { ComparisonProduct } from '../../types'
 
 const ACTIONS = ['수정', '삭제']
 

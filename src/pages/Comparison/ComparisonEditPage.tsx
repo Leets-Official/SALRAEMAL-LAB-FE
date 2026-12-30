@@ -1,14 +1,14 @@
 import { Link, useSearchParams } from 'react-router'
-import { ComparisonEditHeader } from '@/features/comparisons/components/ComparisonEditHeader'
-import { ComparisonProductSection } from '@/features/comparisons/components/ComparisonProductSection'
-import { PurchaseConditionsForm } from '@/features/comparisons/components/PurchaseConditionsForm'
+import { ComparisonEditHeader } from '@/features/comparisons/components/edit/ComparisonEditHeader'
+import { ComparisonProductSection } from '@/features/comparisons/components/edit/ComparisonProductSection'
+import { PurchaseConditionsForm } from '@/features/comparisons/components/edit/PurchaseConditionsForm'
 import { DEFAULT_PURCHASE_CONDITIONS } from '@/features/comparisons/constants'
 import {
   mockComparisonProducts,
   mockComparisons,
   mockPurchaseConditions,
 } from '@/features/comparisons/mock-comparisons'
-import NotFoundPage from './NotFoundPage'
+import NotFoundPage from '../NotFoundPage'
 
 export default function ComparisonEditPage() {
   const [searchParams] = useSearchParams()

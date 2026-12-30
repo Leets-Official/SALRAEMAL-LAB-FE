@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { createSearchParams, generatePath, Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
-import { STATUS_LABEL } from '../constants'
-import type { ComparisonListItem } from '../types'
+import { STATUS_LABEL } from '../../constants'
+import type { ComparisonListItem } from '../../types'
 
 export type ComparisonCardProps = {
   comparison: ComparisonListItem
