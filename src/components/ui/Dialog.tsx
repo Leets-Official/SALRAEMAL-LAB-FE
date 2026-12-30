@@ -45,7 +45,7 @@ export function DialogBody({ className, ...props }: ComponentPropsWithRef<'div'>
       {...props}
       data-slot="dialog-body"
       className={cn(
-        'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable',
+        'min-h-0 min-w-0 flex-1 scrollbar-gutter-stable overflow-y-auto overscroll-contain',
         className,
       )}
     />

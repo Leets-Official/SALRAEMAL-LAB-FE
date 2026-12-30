@@ -8,7 +8,7 @@ export default function LoginPage(props: LoginPanelProps) {
   const headingId = useId()
 
   return (
-    <div className="min-h-dvh bg-white text-[#20252d] [overflow-wrap:anywhere]">
+    <div className="min-h-dvh bg-white [overflow-wrap:anywhere] text-[#20252d]">
       <header className="flex min-h-14.5 items-center justify-between gap-4 border-b border-[#b7c0cb] px-5 py-3 lg:px-6">
         <span className="text-xl font-bold">살래말랩</span>
         <a

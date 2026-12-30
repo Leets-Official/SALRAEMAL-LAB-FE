@@ -134,7 +134,7 @@ function LongExample() {
             <Button className={buttonClassName}>닫기</Button>
           </DialogClose>
         </div>
-        <DialogBody className="px-6 pb-6 pt-1">
+        <DialogBody className="px-6 pt-1 pb-6">
           <DialogDescription>
             긴 내용과 화면 아래쪽 입력에 접근할 수 있는지 확인하는 예제입니다.
           </DialogDescription>
