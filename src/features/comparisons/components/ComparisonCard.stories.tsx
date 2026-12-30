@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MemoryRouter } from 'react-router'
+import { fn } from 'storybook/test'
 import { ComparisonCard } from './ComparisonCard'
 
 const sampleImage =
@@ -11,6 +12,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     comparison: { id: '1', title: '새 운동화 비교', status: 'draft', thumbnailUrl: null },
+    onDelete: fn(),
   },
   decorators: [
     (Story) => (

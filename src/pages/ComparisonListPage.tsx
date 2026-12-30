@@ -1,11 +1,12 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { ComparisonCard } from '@/features/comparisons/components/ComparisonCard'
 import { ComparisonEmptyState } from '@/features/comparisons/components/ComparisonEmptyState'
+import { DeleteComparisonDialog } from '@/features/comparisons/components/DeleteComparisonDialog'
 import { STATUS_LABEL } from '@/features/comparisons/constants'
 import { mockComparisons } from '@/features/comparisons/mock-comparisons'
-import type { ComparisonStatus } from '@/features/comparisons/types'
+import type { ComparisonListItem, ComparisonStatus } from '@/features/comparisons/types'
 import { cn } from '@/utils/cn'
 
 type ComparisonFilter = 'all' | ComparisonStatus
@@ -26,6 +27,8 @@ const CREATE_LINK_CLASS_NAME =
 
 export default function ComparisonListPage() {
   const [filter, setFilter] = useState<ComparisonFilter>('all')
+  const [deleteTarget, setDeleteTarget] = useState<ComparisonListItem | null>(null)
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null)
   const comparisons = mockComparisons.filter(({ status }) => filter === 'all' || status === filter)
 
   return (
@@ -73,13 +76,32 @@ export default function ComparisonListPage() {
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {comparisons.map((comparison) => (
                 <li key={comparison.id}>
-                  <ComparisonCard comparison={comparison} />
+                  <ComparisonCard
+                    comparison={comparison}
+                    onDelete={(trigger) => {
+                      deleteTriggerRef.current = trigger
+                      setDeleteTarget(comparison)
+                    }}
+                  />
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
+      <DeleteComparisonDialog
+        open={deleteTarget !== null}
+        comparisonTitle={deleteTarget?.title ?? ''}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+        onConfirm={() => setDeleteTarget(null)}
+        onCloseAutoFocus={(event) => {
+          // DialogTrigger 미사용으로 포커스 직접 복귀
+          event.preventDefault()
+          deleteTriggerRef.current?.focus()
+        }}
+      />
     </main>
   )
 }
