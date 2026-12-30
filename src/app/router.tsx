@@ -3,6 +3,7 @@ import App from '@/App'
 import ComparisonDetailPage from '@/pages/ComparisonDetailPage'
 import ComparisonEditPage from '@/pages/ComparisonEditPage'
 import ComparisonListPage from '@/pages/ComparisonListPage'
+import LoginPage from '@/pages/login/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import ProductComparisonPage from '@/pages/ProductComparisonPage'
 import RouteErrorPage from '@/pages/RouteErrorPage'
@@ -37,6 +38,11 @@ export const router = createBrowserRouter([
   {
     path: '/share/:shareId',
     Component: SharedComparisonPage,
+    ErrorBoundary: RouteErrorPage,
+  },
+  {
+    path: '/login',
+    Component: LoginPage,
     ErrorBoundary: RouteErrorPage,
   },
   {
