@@ -9,7 +9,7 @@ export type ComparisonListItem = {
 
 export type PurchaseConditions = {
   title: string
-  budget: string
+  budget: number | null
   purpose: string
   preferredStyle: string
 }

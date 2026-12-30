@@ -14,3 +14,10 @@ export const PURCHASE_CONDITION_FIELDS: {
   { name: 'purpose', label: '구매 목적' },
   { name: 'preferredStyle', label: '선호 스타일' },
 ]
+
+export const DEFAULT_PURCHASE_CONDITIONS: PurchaseConditions = {
+  title: '',
+  budget: null,
+  purpose: '',
+  preferredStyle: '',
+}

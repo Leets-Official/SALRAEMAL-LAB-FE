@@ -1,8 +1,10 @@
 import { useId } from 'react'
+import { useForm } from 'react-hook-form'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { PURCHASE_CONDITION_FIELDS } from '../constants'
 import type { PurchaseConditions } from '../types'
+import { BudgetInput } from './BudgetInput'
 
 const FIELD_CLASS_NAME = 'flex min-w-0 flex-col gap-1.5'
 const LABEL_CLASS_NAME = 'text-xs font-medium text-gray-600'
@@ -15,11 +17,18 @@ export type PurchaseConditionsFormProps = {
 
 export function PurchaseConditionsForm({ defaultValues }: PurchaseConditionsFormProps) {
   const headingId = useId()
+  const {
+    control,
+    register,
+    formState: { dirtyFields, isDirty },
+  } = useForm<PurchaseConditions>({ defaultValues })
 
   return (
     // 제출 처리 연결 전 Enter 키로 페이지가 새로고침되는 것을 방지함
     <form
       aria-labelledby={headingId}
+      // 화면에 표시하지 않고 변경 여부만 노출함
+      data-dirty={isDirty}
       className="rounded-md border border-gray-200 bg-white p-4"
       onSubmit={(event) => event.preventDefault()}
     >
@@ -34,14 +43,15 @@ export function PurchaseConditionsForm({ defaultValues }: PurchaseConditionsForm
             label={label}
             labelClassName={LABEL_CLASS_NAME}
           >
-            {(controlProps) => (
-              <Input
-                {...controlProps}
-                className={CONTROL_CLASS_NAME}
-                defaultValue={defaultValues[name]}
-                name={name}
-              />
-            )}
+            {(controlProps) => {
+              const props = {
+                ...controlProps,
+                'data-dirty': Boolean(dirtyFields[name]),
+                className: CONTROL_CLASS_NAME,
+              }
+              if (name === 'budget') return <BudgetInput {...props} control={control} />
+              return <Input {...register(name)} {...props} />
+            }}
           </Field>
         ))}
       </div>

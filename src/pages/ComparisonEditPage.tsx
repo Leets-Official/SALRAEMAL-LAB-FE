@@ -2,14 +2,28 @@ import { Link, useSearchParams } from 'react-router'
 import { ComparisonEditHeader } from '@/features/comparisons/components/ComparisonEditHeader'
 import { ComparisonProductSection } from '@/features/comparisons/components/ComparisonProductSection'
 import { PurchaseConditionsForm } from '@/features/comparisons/components/PurchaseConditionsForm'
+import { DEFAULT_PURCHASE_CONDITIONS } from '@/features/comparisons/constants'
 import {
   mockComparisonProducts,
+  mockComparisons,
   mockPurchaseConditions,
 } from '@/features/comparisons/mock-comparisons'
+import NotFoundPage from './NotFoundPage'
 
 export default function ComparisonEditPage() {
   const [searchParams] = useSearchParams()
   const comparisonId = searchParams.get('comparisonId')
+  const comparison = mockComparisons.find(({ id }) => id === comparisonId)
+
+  if (comparisonId && !comparison) return <NotFoundPage />
+
+  const defaultValues = comparison
+    ? {
+        ...DEFAULT_PURCHASE_CONDITIONS,
+        ...mockPurchaseConditions[comparison.id],
+        title: comparison.title,
+      }
+    : DEFAULT_PURCHASE_CONDITIONS
 
   return (
     <div className="min-h-dvh bg-white">
@@ -24,8 +38,9 @@ export default function ComparisonEditPage() {
         </Link>
       </header>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-5 pb-12 sm:px-8">
-        <ComparisonEditHeader title={comparisonId ? '비교 페이지 편집' : '새 비교 페이지 만들기'} />
-        <PurchaseConditionsForm defaultValues={mockPurchaseConditions} />
+        <ComparisonEditHeader title={comparison ? '비교 페이지 편집' : '새 비교 페이지 만들기'} />
+        {/* defaultValues는 최초 렌더링에만 적용되므로 비교 페이지가 바뀌면 폼을 재마운트함 */}
+        <PurchaseConditionsForm key={comparison?.id ?? 'new'} defaultValues={defaultValues} />
         <ComparisonProductSection products={mockComparisonProducts} />
       </main>
     </div>
