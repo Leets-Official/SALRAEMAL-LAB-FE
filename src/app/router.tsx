@@ -20,18 +20,13 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteErrorPage,
   },
   {
-    path: '/comparisons/new',
+    path: '/comparisons/edit',
     Component: ComparisonEditPage,
     ErrorBoundary: RouteErrorPage,
   },
   {
     path: '/comparisons/:comparisonId',
     Component: ComparisonDetailPage,
-    ErrorBoundary: RouteErrorPage,
-  },
-  {
-    path: '/comparisons/:comparisonId/edit',
-    Component: ComparisonEditPage,
     ErrorBoundary: RouteErrorPage,
   },
   {
