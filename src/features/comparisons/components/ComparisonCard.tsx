@@ -7,9 +7,10 @@ import type { ComparisonListItem } from '../types'
 
 export type ComparisonCardProps = {
   comparison: ComparisonListItem
+  onDelete: (trigger: HTMLButtonElement) => void
 }
 
-export function ComparisonCard({ comparison }: ComparisonCardProps) {
+export function ComparisonCard({ comparison, onDelete }: ComparisonCardProps) {
   const { id, title, status, thumbnailUrl } = comparison
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const isDraft = status === 'draft'
@@ -26,7 +27,7 @@ export function ComparisonCard({ comparison }: ComparisonCardProps) {
             src={thumbnailUrl}
           />
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs break-keep text-gray-400">
+          <p className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs break-keep text-gray-600">
             대표 상품 이미지
           </p>
         )}
@@ -61,10 +62,9 @@ export function ComparisonCard({ comparison }: ComparisonCardProps) {
             {actionLabel}
           </Link>
           <Button
-            aria-label={`${title} 삭제 (준비 중)`}
-            className="h-10 shrink-0 rounded-md border border-gray-300 bg-white px-4 text-sm whitespace-nowrap text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled
-            title="준비 중"
+            aria-label={`${title} 삭제`}
+            className="h-10 shrink-0 rounded-md border border-gray-300 bg-white px-4 text-sm whitespace-nowrap text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+            onClick={(event) => onDelete(event.currentTarget)}
           >
             삭제
           </Button>

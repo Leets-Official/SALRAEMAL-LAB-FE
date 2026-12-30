@@ -1,8 +1,9 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { ComparisonCard } from '@/features/comparisons/components/ComparisonCard'
 import { ComparisonEmptyState } from '@/features/comparisons/components/ComparisonEmptyState'
+import { DeleteComparisonDialog } from '@/features/comparisons/components/DeleteComparisonDialog'
 import { STATUS_LABEL } from '@/features/comparisons/constants'
 import { mockComparisons } from '@/features/comparisons/mock-comparisons'
 import type { ComparisonStatus } from '@/features/comparisons/types'
@@ -26,17 +27,34 @@ const CREATE_LINK_CLASS_NAME =
 
 export default function ComparisonListPage() {
   const [filter, setFilter] = useState<ComparisonFilter>('all')
-  const comparisons = mockComparisons.filter(({ status }) => filter === 'all' || status === filter)
+  const [comparisons, setComparisons] = useState(mockComparisons)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const filteredComparisons = comparisons.filter(
+    ({ status }) => filter === 'all' || status === filter,
+  )
+
+  const handleDeleteConfirm = () => {
+    setComparisons((current) => current.filter(({ id }) => id !== deleteTargetId))
+    setDeleteTargetId(null)
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-12">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-xl font-bold text-gray-900 md:text-2xl">내 비교 페이지</h1>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-xl font-bold text-gray-900 outline-none md:text-2xl"
+        >
+          내 비교 페이지
+        </h1>
         <Link className={cn(CREATE_LINK_CLASS_NAME, 'w-full md:w-auto')} to="/comparisons/edit">
           <span aria-hidden="true">+</span>새 비교 페이지
         </Link>
       </header>
-      {mockComparisons.length === 0 ? (
+      {comparisons.length === 0 ? (
         <ComparisonEmptyState
           title="아직 만든 비교 페이지가 없어요"
           description="새 비교 페이지를 만들어 상품들을 비교해 보세요."
@@ -64,22 +82,43 @@ export default function ComparisonListPage() {
               </Fragment>
             ))}
           </div>
-          {filter !== 'all' && comparisons.length === 0 ? (
+          {filter !== 'all' && filteredComparisons.length === 0 ? (
             <ComparisonEmptyState
               title={EMPTY_FILTER_TITLE[filter]}
               description="다른 상태를 선택해 확인해 보세요."
             />
           ) : (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {comparisons.map((comparison) => (
+              {filteredComparisons.map((comparison) => (
                 <li key={comparison.id}>
-                  <ComparisonCard comparison={comparison} />
+                  <ComparisonCard
+                    comparison={comparison}
+                    onDelete={(trigger) => {
+                      deleteTriggerRef.current = trigger
+                      setDeleteTargetId(comparison.id)
+                    }}
+                  />
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
+      <DeleteComparisonDialog
+        open={deleteTargetId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTargetId(null)
+        }}
+        onConfirm={handleDeleteConfirm}
+        onCloseAutoFocus={(event) => {
+          // DialogTrigger 미사용으로 포커스 직접 복귀
+          // 삭제로 버튼이 사라지면 스크롤 위치를 유지한 채 제목으로 이동함
+          event.preventDefault()
+          const trigger = deleteTriggerRef.current
+          if (trigger?.isConnected) trigger.focus()
+          else headingRef.current?.focus({ preventScroll: true })
+        }}
+      />
     </main>
   )
 }
