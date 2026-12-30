@@ -64,6 +64,8 @@ export const DirtyState: Story = {
     await userEvent.type(input('비교 제목'), '!')
     await userEvent.type(input('예산'), '0')
     await expectDirty('비교 제목', '예산')
+    await userEvent.type(input('비교 제목'), '{Backspace}')
+    await expectDirty('예산')
   },
 }
 
@@ -198,5 +200,45 @@ export const SwitchClearsErrors: Story = {
     await expect(input('예산')).toHaveValue('150,000원')
     await expect(input('예산')).toBeValid()
     await expectDirty()
+  },
+}
+
+export const KeyboardNavigation: Story = {
+  play: async ({ canvasElement }) => {
+    const { input, expectDirty } = setup(canvasElement)
+    const labels = PURCHASE_CONDITION_FIELDS.map(({ label }) => label)
+    const initialValues = labels.map((label) => input(label).value)
+
+    for (const label of labels) {
+      await userEvent.tab()
+      await expect(input(label)).toHaveFocus()
+    }
+    for (const label of labels.slice(0, -1).reverse()) {
+      await userEvent.tab({ shift: true })
+      await expect(input(label)).toHaveFocus()
+    }
+
+    // 입력 중 포커스가 유지되고 다른 필드 값이 바뀌지 않는지 확인함
+    await userEvent.keyboard('{End} 수정')
+    await expect(input('비교 제목')).toHaveFocus()
+    await expect(labels.map((label) => input(label).value)).toEqual([
+      `${initialValues[0]} 수정`,
+      ...initialValues.slice(1),
+    ])
+    await expectDirty('비교 제목')
+  },
+}
+
+export const LabelAssociation: Story = {
+  play: async ({ canvasElement }) => {
+    const { input } = setup(canvasElement)
+    const canvas = within(canvasElement)
+    await expect(canvas.getAllByRole('textbox')).toHaveLength(PURCHASE_CONDITION_FIELDS.length)
+    for (const { label } of PURCHASE_CONDITION_FIELDS) {
+      await userEvent.click(canvas.getByText(label, { selector: 'label' }))
+      await expect(input(label)).toHaveFocus()
+    }
+    const ids = [...canvasElement.querySelectorAll('[id]')].map(({ id }) => id)
+    await expect(new Set(ids).size).toBe(ids.length)
   },
 }

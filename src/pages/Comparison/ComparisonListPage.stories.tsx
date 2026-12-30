@@ -68,6 +68,20 @@ function setup(canvasElement: HTMLElement) {
 
 export const Default: Story = {}
 
+export const FiltersByStatus: Story = {
+  play: async ({ canvasElement }) => {
+    const { expectTitles, filterButton } = setup(canvasElement)
+
+    await expectTitles(SHOES, OUTER, BAG)
+    await userEvent.click(filterButton('초안'))
+    await expectTitles(SHOES)
+    await userEvent.click(filterButton('발행'))
+    await expectTitles(OUTER, BAG)
+    await userEvent.click(filterButton('전체'))
+    await expectTitles(SHOES, OUTER, BAG)
+  },
+}
+
 export const CancelKeepsList: Story = {
   play: async ({ canvasElement }) => {
     const { deleteButton, openDialog, expectClosedWithFocus, deleteComparison, expectTitles } =
