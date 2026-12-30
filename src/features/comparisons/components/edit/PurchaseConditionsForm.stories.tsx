@@ -4,11 +4,13 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { DEFAULT_PURCHASE_CONDITIONS, PURCHASE_CONDITION_FIELDS } from '../../constants'
 import { purchaseConditionsSchema } from '../../schema'
 import { PurchaseConditionsForm } from './PurchaseConditionsForm'
+import { PurchaseConditionsProvider } from './PurchaseConditionsProvider'
 
 const meta = {
   title: 'Comparisons/PurchaseConditionsForm',
-  component: PurchaseConditionsForm,
+  component: PurchaseConditionsProvider,
   args: {
+    children: <PurchaseConditionsForm />,
     defaultValues: {
       title: '겨울 아우터 비교',
       budget: 150000,
@@ -16,7 +18,7 @@ const meta = {
       preferredStyle: '미니멀 · 캐주얼',
     },
   },
-} satisfies Meta<typeof PurchaseConditionsForm>
+} satisfies Meta<typeof PurchaseConditionsProvider>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -172,10 +174,12 @@ function SwitchExample() {
       <button type="button" onClick={() => setInvalid(false)}>
         다른 비교 열기
       </button>
-      <PurchaseConditionsForm
+      <PurchaseConditionsProvider
         key={String(invalid)}
         defaultValues={invalid ? INVALID_BUDGET_CONDITIONS : VALID_CONDITIONS}
-      />
+      >
+        <PurchaseConditionsForm />
+      </PurchaseConditionsProvider>
     </>
   )
 }

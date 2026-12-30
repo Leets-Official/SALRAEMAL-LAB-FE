@@ -65,9 +65,11 @@ export const SwitchComparison: Story = {
       await expect(canvas.getByRole('textbox', { name: '예산' })).toHaveValue(budgets[id])
       const form = canvas.getByRole('form', { name: '구매 조건' })
       await expect(form).toHaveAttribute('data-dirty', 'false')
+      await expect(canvas.getByRole('status').textContent).toBe('변경 사항 없음')
 
       await userEvent.type(canvas.getByRole('textbox', { name: '비교 제목' }), ' 미저장')
       await expect(form).toHaveAttribute('data-dirty', 'true')
+      await expect(canvas.getByRole('status').textContent).toBe('저장되지 않은 변경 사항')
     }
   },
 }

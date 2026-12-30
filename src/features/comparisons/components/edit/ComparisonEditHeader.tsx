@@ -1,11 +1,17 @@
+import { useFormState } from 'react-hook-form'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import type { PurchaseConditions } from '../../types'
+import { AutoSaveStatus } from './AutoSaveStatus'
 
 export type ComparisonEditHeaderProps = {
   title: string
+  onPublish?: () => void
 }
 
-export function ComparisonEditHeader({ title }: ComparisonEditHeaderProps) {
+export function ComparisonEditHeader({ title, onPublish }: ComparisonEditHeaderProps) {
+  const { isDirty } = useFormState<PurchaseConditions>()
+
   return (
     <div>
       <Link
@@ -18,14 +24,13 @@ export function ComparisonEditHeader({ title }: ComparisonEditHeaderProps) {
         <h1 className="min-w-0 text-[22px] font-bold break-words text-gray-900 md:text-2xl">
           {title}
         </h1>
-        <div className="flex shrink-0 items-center justify-between gap-3">
-          {/* 자동 저장 기능 연결 전 임시 문구 */}
-          <span className="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-3 py-1 text-xs text-gray-600">
-            저장 상태
-          </span>
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <AutoSaveStatus isDirty={isDirty} />
+          {/* 발행 API 연동 전까지 onPublish가 전달되지 않아 비활성화됨 */}
           <Button
-            className="h-10 rounded-md bg-black px-5 text-sm text-white disabled:cursor-not-allowed"
-            disabled
+            className="h-9 w-24 rounded-md bg-black text-[13px] font-medium text-white hover:bg-[#3A3D46] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 disabled:cursor-not-allowed disabled:bg-black"
+            disabled={!onPublish}
+            onClick={onPublish}
           >
             발행하기
           </Button>

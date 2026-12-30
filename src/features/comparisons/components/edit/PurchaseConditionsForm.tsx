@@ -1,10 +1,8 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { useFormContext, useFormState } from 'react-hook-form'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { PURCHASE_CONDITION_FIELDS } from '../../constants'
-import { purchaseConditionsSchema } from '../../schema'
 import type { PurchaseConditions } from '../../types'
 import { BudgetInput } from './BudgetInput'
 
@@ -13,22 +11,10 @@ const LABEL_CLASS_NAME = 'text-xs font-medium text-gray-600'
 const CONTROL_CLASS_NAME =
   'h-10 w-full min-w-0 rounded border border-gray-300 bg-white px-3 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-gray-900 aria-invalid:border-red-700'
 
-export type PurchaseConditionsFormProps = {
-  defaultValues: PurchaseConditions
-}
-
-export function PurchaseConditionsForm({ defaultValues }: PurchaseConditionsFormProps) {
+export function PurchaseConditionsForm() {
   const headingId = useId()
-  const {
-    control,
-    register,
-    formState: { dirtyFields, errors, isDirty },
-  } = useForm<PurchaseConditions>({
-    resolver: zodResolver(purchaseConditionsSchema),
-    defaultValues,
-    // 첫 입력 중에는 오류를 숨기고, 포커스를 벗어난 뒤부터 입력마다 다시 검증함
-    mode: 'onTouched',
-  })
+  const { control, register } = useFormContext<PurchaseConditions>()
+  const { dirtyFields, errors, isDirty } = useFormState({ control })
 
   return (
     // 제출 처리 연결 전 Enter 키로 페이지가 새로고침되는 것을 방지함
