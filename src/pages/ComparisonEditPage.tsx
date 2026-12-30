@@ -1,27 +1,33 @@
-import { generatePath, Link, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { ComparisonEditHeader } from '@/features/comparisons/components/ComparisonEditHeader'
+import { ComparisonProductSection } from '@/features/comparisons/components/ComparisonProductSection'
+import { PurchaseConditionsForm } from '@/features/comparisons/components/PurchaseConditionsForm'
+import {
+  mockComparisonProducts,
+  mockPurchaseConditions,
+} from '@/features/comparisons/mock-comparisons'
 
 export default function ComparisonEditPage() {
   const [searchParams] = useSearchParams()
   const comparisonId = searchParams.get('comparisonId')
 
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">
-        {comparisonId ? '비교 페이지 편집' : '새 비교 페이지 만들기'}
-      </h1>
-      <nav aria-label="페이지 이동" className="mt-4 flex flex-wrap gap-4">
-        <Link className="underline" to="/comparisons">
-          비교 목록으로
+    <div className="min-h-dvh bg-white">
+      {/* 공통 Header 도입 전까지 LoginPage와 동일한 스타일로 직접 구성함 */}
+      <header className="flex min-h-14.5 items-center justify-between gap-4 border-b border-[#b7c0cb] px-5 py-3 text-[#20252d] lg:px-6">
+        <span className="text-xl font-bold">살래말랩</span>
+        <Link
+          className="rounded text-xs text-[#56606d] focus-visible:outline-2 focus-visible:outline-offset-4"
+          to="/comparisons"
+        >
+          내 비교 페이지
         </Link>
-        {comparisonId && (
-          <Link
-            className="underline"
-            to={generatePath('/comparisons/:comparisonId', { comparisonId })}
-          >
-            비교 페이지 상세로
-          </Link>
-        )}
-      </nav>
-    </main>
+      </header>
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-5 pb-12 sm:px-8">
+        <ComparisonEditHeader title={comparisonId ? '비교 페이지 편집' : '새 비교 페이지 만들기'} />
+        <PurchaseConditionsForm defaultValues={mockPurchaseConditions} />
+        <ComparisonProductSection products={mockComparisonProducts} />
+      </main>
+    </div>
   )
 }
