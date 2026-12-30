@@ -7,5 +7,6 @@ export function parseBudget(text: string): number | null {
 }
 
 export function formatBudget(budget: number | null): string {
-  return budget === null ? '' : `${budget.toLocaleString('ko-KR')}원`
+  // 비정상 값이 'NaN원'으로 표시되는 것을 방지함
+  return budget === null || !Number.isFinite(budget) ? '' : `${budget.toLocaleString('ko-KR')}원`
 }

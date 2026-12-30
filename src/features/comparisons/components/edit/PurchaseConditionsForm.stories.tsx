@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { useState } from 'react'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { DEFAULT_PURCHASE_CONDITIONS, PURCHASE_CONDITION_FIELDS } from '../../constants'
+import { purchaseConditionsSchema } from '../../schema'
 import { PurchaseConditionsForm } from './PurchaseConditionsForm'
 
 const meta = {
@@ -96,5 +98,101 @@ export const BudgetEditing: Story = {
     await expectDirty('예산')
     await userEvent.type(budget, '0')
     await expect(budget).toHaveValue('0원')
+  },
+}
+
+const BUDGET_ERROR = '예산은 숫자로 입력해 주세요.'
+const VALID_CONDITIONS = meta.args.defaultValues
+// 화면 입력으로는 만들 수 없는 값으로, 잘못된 초기 데이터가 전달된 상황을 재현함
+const INVALID_BUDGET_CONDITIONS = { ...VALID_CONDITIONS, budget: Number.NaN }
+
+export const SchemaRules: Story = {
+  play: async () => {
+    const accepts = (values: object) =>
+      purchaseConditionsSchema.safeParse({ ...VALID_CONDITIONS, ...values }).success
+
+    await expect(accepts({})).toBe(true)
+    await expect(accepts(DEFAULT_PURCHASE_CONDITIONS)).toBe(true)
+    for (const budget of [Number.NaN, Infinity, '150,000원', undefined]) {
+      await expect(accepts({ budget })).toBe(false)
+    }
+    for (const name of ['title', 'purpose', 'preferredStyle']) {
+      await expect(accepts({ [name]: null })).toBe(false)
+    }
+    await expect(purchaseConditionsSchema.parse(VALID_CONDITIONS)).toEqual(VALID_CONDITIONS)
+  },
+}
+
+export const ValidInput: Story = {
+  play: async ({ canvasElement }) => {
+    const { input, expectDirty } = setup(canvasElement)
+    for (const { label } of PURCHASE_CONDITION_FIELDS) {
+      await userEvent.type(input(label), '1')
+      await userEvent.tab()
+    }
+    await expectDirty(...PURCHASE_CONDITION_FIELDS.map(({ label }) => label))
+    for (const { label } of PURCHASE_CONDITION_FIELDS) {
+      await expect(input(label)).toBeValid()
+      await expect(input(label)).not.toHaveAttribute('aria-describedby')
+    }
+  },
+}
+
+export const InvalidBudget: Story = {
+  args: { defaultValues: INVALID_BUDGET_CONDITIONS },
+  play: async ({ canvasElement }) => {
+    const { input } = setup(canvasElement)
+    const canvas = within(canvasElement)
+    const budget = input('예산')
+    await expect(budget).toHaveValue('')
+    await expect(canvas.queryByText(BUDGET_ERROR)).not.toBeInTheDocument()
+
+    await userEvent.click(budget)
+    await userEvent.tab()
+    await canvas.findByText(BUDGET_ERROR)
+    await expect(budget).toHaveAttribute('aria-invalid', 'true')
+    await expect(budget).toHaveAccessibleDescription(BUDGET_ERROR)
+    for (const label of ['비교 제목', '구매 목적', '선호 스타일']) {
+      await expect(input(label)).toBeValid()
+      await expect(input(label)).not.toHaveAttribute('aria-describedby')
+    }
+
+    await userEvent.type(budget, '99000')
+    await waitFor(() => expect(canvas.queryByText(BUDGET_ERROR)).not.toBeInTheDocument())
+    await expect(budget).toHaveValue('99,000원')
+    await expect(budget).not.toHaveAttribute('aria-invalid')
+    await expect(budget).not.toHaveAttribute('aria-describedby')
+  },
+}
+
+function SwitchExample() {
+  const [invalid, setInvalid] = useState(true)
+  return (
+    <>
+      <button type="button" onClick={() => setInvalid(false)}>
+        다른 비교 열기
+      </button>
+      <PurchaseConditionsForm
+        key={String(invalid)}
+        defaultValues={invalid ? INVALID_BUDGET_CONDITIONS : VALID_CONDITIONS}
+      />
+    </>
+  )
+}
+
+export const SwitchClearsErrors: Story = {
+  render: () => <SwitchExample />,
+  play: async ({ canvasElement }) => {
+    const { input, expectDirty } = setup(canvasElement)
+    const canvas = within(canvasElement)
+    await userEvent.click(input('예산'))
+    await userEvent.tab()
+    await canvas.findByText(BUDGET_ERROR)
+
+    await userEvent.click(canvas.getByRole('button', { name: '다른 비교 열기' }))
+    await expect(canvas.queryByText(BUDGET_ERROR)).not.toBeInTheDocument()
+    await expect(input('예산')).toHaveValue('150,000원')
+    await expect(input('예산')).toBeValid()
+    await expectDirty()
   },
 }
