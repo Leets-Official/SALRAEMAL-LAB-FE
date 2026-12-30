@@ -6,20 +6,33 @@ Leets 8기 최종 프로젝트 **살래말랩** Frontend.
 
 ## 시작하기
 
-Node 버전은 `.nvmrc`, npm 버전은 `package.json`의 `packageManager`를 기준으로 맞춥니다.
+Node 버전은 `.nvmrc`, pnpm 버전은 `package.json`의 `packageManager`를 기준으로 맞춥니다. 현재 pnpm은 `12.31.0`으로 고정합니다.
 
 ```bash
 nvm install
 nvm use
-npm ci
+npm install --global pnpm@12.31.0
+pnpm install --frozen-lockfile
 cp .env.example .env.local
-npm run dev
+pnpm run dev
 ```
 
 - 앱: http://localhost:3000 (사용 중인 경우 다른 포트로 이동하지 않고 종료)
-- Storybook: `npm run storybook` → http://localhost:6006
+- Storybook: `pnpm run storybook` → http://localhost:6006
 - API: 기본값은 같은 출처의 `/api`. 백엔드 주소가 정해지면 `.env.local`의 `VITE_API_BASE_URL`을 변경합니다. 현재 개발 서버에는 API 프록시나 모의 서버가 없습니다.
 - `VITE_*` 환경변수는 브라우저에 노출됩니다. 비밀키를 넣지 않습니다.
+
+### 기존 npm 환경에서 전환하기
+
+개발 서버와 Storybook을 종료한 뒤, pnpm 전환이 반영된 브랜치에서 위 설치 명령을 실행합니다. npm은 pnpm 최초 설치에만 사용하고 프로젝트 의존성은 pnpm으로 관리합니다. 설치 충돌이 발생하면 프로젝트의 `node_modules`만 삭제한 뒤 `pnpm install --frozen-lockfile`로 다시 설치합니다.
+
+- 새 의존성: `pnpm add <패키지>`, 개발 의존성: `pnpm add -D <패키지>`
+- 패키지 제거: `pnpm remove <패키지>`
+- 기존 의존성 재설치: `pnpm install --frozen-lockfile`
+- 의존성을 변경한 PR에는 `package.json`과 `pnpm-lock.yaml`을 함께 포함합니다.
+- pnpm 버전을 올릴 때는 `packageManager`, `engines.pnpm`, 이 문서의 설치 명령을 함께 갱신합니다. CI는 `packageManager`의 버전을 사용합니다.
+
+`pnpm-workspace.yaml`은 단일 앱의 pnpm 설정 파일입니다. 모노레포로 전환한 것은 아닙니다. 현재 설치 스크립트는 빌드에 필요한 `esbuild`만 허용합니다. 새 의존성의 설치 스크립트가 차단되면 필요성을 확인한 뒤 해당 패키지만 허용 목록에 추가합니다.
 
 ## 기술 구성
 
@@ -41,21 +54,21 @@ TypeScript는 `typescript-eslint`의 지원 범위에 맞춰 6.0 계열을 사�
 
 ## 명령어
 
-| 명령어                    | 설명                                       |
-| ------------------------- | ------------------------------------------ |
-| `npm run dev`             | 개발 서버                                  |
-| `npm run typecheck`       | 앱과 Vite·Storybook 설정 타입 검사         |
-| `npm run lint`            | ESLint 검사 (경고도 실패 처리)             |
-| `npm run lint:fix`        | 자동 수정 가능한 린트 문제 수정            |
-| `npm run format`          | 포맷 적용                                  |
-| `npm run format:check`    | 포맷 검사                                  |
-| `npm run build`           | 타입 검사 후 앱 빌드                       |
-| `npm run preview`         | 앱 빌드 결과 미리보기                      |
-| `npm run storybook`       | 컴포넌트 개발 서버                         |
-| `npm run build-storybook` | Storybook 정적 빌드                        |
-| `npm run check`           | 포맷·린트·앱 빌드·Storybook 빌드 전체 검사 |
+| 명령어                     | 설명                                       |
+| -------------------------- | ------------------------------------------ |
+| `pnpm run dev`             | 개발 서버                                  |
+| `pnpm run typecheck`       | 앱과 Vite·Storybook 설정 타입 검사         |
+| `pnpm run lint`            | ESLint 검사 (경고도 실패 처리)             |
+| `pnpm run lint:fix`        | 자동 수정 가능한 린트 문제 수정            |
+| `pnpm run format`          | 포맷 적용                                  |
+| `pnpm run format:check`    | 포맷 검사                                  |
+| `pnpm run build`           | 타입 검사 후 앱 빌드                       |
+| `pnpm run preview`         | 앱 빌드 결과 미리보기                      |
+| `pnpm run storybook`       | 컴포넌트 개발 서버                         |
+| `pnpm run build-storybook` | Storybook 정적 빌드                        |
+| `pnpm run check`           | 포맷·린트·앱 빌드·Storybook 빌드 전체 검사 |
 
-`develop`·`main` 대상 PR과 두 브랜치의 push에서 GitHub Actions가 `npm ci` 후 `npm run check`를 실행합니다. 실제 원격 실행은 push 이후 확인할 수 있습니다.
+`develop`·`main` 대상 PR과 두 브랜치의 push에서 GitHub Actions가 `pnpm install --frozen-lockfile` 후 `pnpm run check`를 실행합니다. 실제 원격 실행은 push 이후 확인할 수 있습니다.
 
 ## 폴더와 역할
 
@@ -109,7 +122,7 @@ src/
 - `@/`는 `src/`입니다. 같은 폴더 내부는 상대 경로를 사용할 수 있습니다.
 - 타입 전용 의존성은 `import type`으로 가져옵니다.
 - 포맷은 Prettier 설정이 기준입니다: 공백 2칸, 작은따옴표, 세미콜론 없음.
-- npm을 사용하고 `package-lock.json`을 함께 커밋합니다.
+- pnpm을 사용하고 `pnpm-lock.yaml`을 함께 커밋합니다. `package-lock.json`은 생성하거나 커밋하지 않습니다.
 - 서버 상태는 Query, 폼 입력은 React Hook Form, 화면 내부 상태는 React 상태로 관리합니다.
 
 ## API와 서버 상태
