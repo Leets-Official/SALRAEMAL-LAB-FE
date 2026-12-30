@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Button } from './Button'
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -29,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Dialog / Trigger / Content / Title / Description / Close를 조합합니다. Content는 Portal·배경·화면 안에서 스크롤 가능한 위치만 제공합니다. 디자인은 className과 overlayClassName으로 지정합니다. Title과 이름 있는 닫기 버튼을 포함하세요. Description을 생략할 때는 Content에 aria-describedby={undefined}를 지정합니다. 기본적으로 Escape·바깥 클릭으로 닫히며, 저장 중 닫기 제한이나 미저장 확인은 호출부의 open/onOpenChange 및 이벤트 핸들러에서 결정합니다. 비동기 저장 버튼을 DialogClose로 감싸지 말고 성공 후 open을 변경하세요. 파괴적 작업의 확인은 별도 AlertDialog가 적합합니다. 이 예제는 API 연결 없이 상태 전환을 검증합니다.',
+          'Dialog / Trigger / Content / Title / Description / Close를 조합합니다. Content는 Portal·배경·화면 안에서 스크롤 가능한 위치만 제공합니다. 디자인은 className과 overlayClassName으로 지정합니다. 고정 헤더·푸터가 필요하면 Content에 flex flex-col overflow-hidden을 지정하고 본문만 DialogBody로 감싸세요. 패딩은 헤더와 본문 각각에 지정하며 sticky 헤더와 전체 스크롤을 중첩하지 않습니다. Title과 이름 있는 닫기 버튼을 포함하세요. Description을 생략할 때는 Content에 aria-describedby={undefined}를 지정합니다. 기본적으로 Escape·바깥 클릭으로 닫히며, 저장 중 닫기 제한이나 미저장 확인은 호출부의 open/onOpenChange 및 이벤트 핸들러에서 결정합니다. 비동기 저장 버튼을 DialogClose로 감싸지 말고 성공 후 open을 변경하세요. 파괴적 작업의 확인은 별도 AlertDialog가 적합합니다. 이 예제는 API 연결 없이 상태 전환을 검증합니다.',
       },
     },
   },
@@ -123,25 +124,31 @@ function LongExample() {
       <DialogTrigger asChild>
         <Button className={buttonClassName}>긴 내용 열기</Button>
       </DialogTrigger>
-      <DialogContent className={contentClassName} overlayClassName={overlayClassName}>
-        <div className="sticky top-0 flex items-center justify-between gap-4 bg-white pb-3">
+      <DialogContent
+        className={`${contentClassName} flex flex-col overflow-hidden p-0`}
+        overlayClassName={overlayClassName}
+      >
+        <div className="flex shrink-0 items-center justify-between gap-4 p-6">
           <DialogTitle className="text-xl font-bold">긴 내용</DialogTitle>
           <DialogClose asChild>
             <Button className={buttonClassName}>닫기</Button>
           </DialogClose>
         </div>
-        <DialogDescription>
-          긴 내용과 화면 아래쪽 입력에 접근할 수 있는지 확인하는 예제입니다.
-        </DialogDescription>
-        <div className="my-4 flex flex-col gap-4">
-          {Array.from({ length: 20 }, (_, index) => (
-            <p key={index}>
-              항목 {index + 1}. 작은 화면에서도 내용을 스크롤하고 필요한 정보를 입력할 수 있습니다.
-            </p>
-          ))}
-          <label htmlFor={inputId}>추가 메모</label>
-          <input id={inputId} className={inputClassName} />
-        </div>
+        <DialogBody className="px-6 pb-6 pt-1">
+          <DialogDescription>
+            긴 내용과 화면 아래쪽 입력에 접근할 수 있는지 확인하는 예제입니다.
+          </DialogDescription>
+          <div className="my-4 flex flex-col gap-4">
+            {Array.from({ length: 20 }, (_, index) => (
+              <p key={index}>
+                항목 {index + 1}. 작은 화면에서도 내용을 스크롤하고 필요한 정보를 입력할 수
+                있습니다.
+              </p>
+            ))}
+            <label htmlFor={inputId}>추가 메모</label>
+            <input id={inputId} className={inputClassName} />
+          </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )
@@ -156,12 +163,21 @@ export const LongContent: Story = {
     })
     const close = within(dialog).getByRole('button', { name: '닫기' })
     await waitFor(() => expect(close).toHaveFocus())
-    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight)
+    const scrollBody = dialog.querySelector('[data-slot="dialog-body"]')
+    if (!(scrollBody instanceof HTMLElement)) throw new Error('DialogBody가 없습니다.')
+    const headerTop = close.getBoundingClientRect().top
+    await expect(scrollBody.scrollHeight).toBeGreaterThan(scrollBody.clientHeight)
     await userEvent.tab()
     const input = within(dialog).getByRole('textbox', { name: '추가 메모' })
     await expect(input).toHaveFocus()
     await userEvent.keyboard('입력 확인')
     await expect(input).toHaveValue('입력 확인')
+    await expect(scrollBody.scrollTop).toBeGreaterThan(0)
+    await expect(close.getBoundingClientRect().top).toBe(headerTop)
+    await expect(dialog.scrollTop).toBe(0)
+    await expect(scrollBody.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      close.getBoundingClientRect().bottom,
+    )
     await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth)
   },
 }
