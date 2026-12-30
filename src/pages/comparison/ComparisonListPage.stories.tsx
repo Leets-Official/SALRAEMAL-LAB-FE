@@ -125,6 +125,24 @@ export const ConsecutiveDelete: Story = {
   },
 }
 
+export const RapidConfirmDeletesOnce: Story = {
+  play: async ({ canvasElement }) => {
+    const { openDialog, expectClosedWithFocus, deleteComparison, expectTitles, canvas } =
+      setup(canvasElement)
+
+    const { confirm } = await openDialog(OUTER)
+    // 리렌더링 전에 연속으로 발생하는 클릭을 재현함
+    confirm.click()
+    confirm.click()
+    confirm.click()
+    await expectClosedWithFocus(() => canvas.getByRole('heading', { name: '내 비교 페이지' }))
+    await expectTitles(SHOES, BAG)
+
+    await deleteComparison(BAG)
+    await expectTitles(SHOES)
+  },
+}
+
 export const DeleteLastDraft: Story = {
   play: async ({ canvasElement }) => {
     const { canvas, deleteComparison, expectTitles, filterButton } = setup(canvasElement)

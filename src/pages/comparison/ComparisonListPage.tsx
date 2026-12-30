@@ -30,12 +30,16 @@ export default function ComparisonListPage() {
   const [comparisons, setComparisons] = useState(mockComparisons)
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
   const deleteTriggerRef = useRef<HTMLButtonElement>(null)
+  const deleteRequestedRef = useRef(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const filteredComparisons = comparisons.filter(
     ({ status }) => filter === 'all' || status === filter,
   )
 
   const handleDeleteConfirm = () => {
+    // 상태 갱신 전 발생하는 연속 클릭의 중복 실행을 방지함
+    if (deleteRequestedRef.current) return
+    deleteRequestedRef.current = true
     setComparisons((current) => current.filter(({ id }) => id !== deleteTargetId))
     setDeleteTargetId(null)
   }
@@ -95,6 +99,7 @@ export default function ComparisonListPage() {
                     comparison={comparison}
                     onDelete={(trigger) => {
                       deleteTriggerRef.current = trigger
+                      deleteRequestedRef.current = false
                       setDeleteTargetId(comparison.id)
                     }}
                   />
