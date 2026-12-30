@@ -27,7 +27,7 @@ export function ComparisonCard({ comparison, onDelete }: ComparisonCardProps) {
             src={thumbnailUrl}
           />
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs break-keep text-gray-400">
+          <p className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs break-keep text-gray-600">
             대표 상품 이미지
           </p>
         )}

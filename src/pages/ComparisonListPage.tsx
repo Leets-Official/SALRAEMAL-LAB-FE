@@ -34,7 +34,6 @@ export default function ComparisonListPage() {
   const filteredComparisons = comparisons.filter(
     ({ status }) => filter === 'all' || status === filter,
   )
-  const deleteTarget = comparisons.find(({ id }) => id === deleteTargetId)
 
   const handleDeleteConfirm = () => {
     setComparisons((current) => current.filter(({ id }) => id !== deleteTargetId))
@@ -106,18 +105,18 @@ export default function ComparisonListPage() {
         </>
       )}
       <DeleteComparisonDialog
-        open={deleteTarget !== undefined}
-        comparisonTitle={deleteTarget?.title ?? ''}
+        open={deleteTargetId !== null}
         onOpenChange={(open) => {
           if (!open) setDeleteTargetId(null)
         }}
         onConfirm={handleDeleteConfirm}
         onCloseAutoFocus={(event) => {
-          // DialogTrigger 미사용으로 포커스 직접 복귀, 삭제로 버튼이 사라지면 제목으로 이동함
+          // DialogTrigger 미사용으로 포커스 직접 복귀
+          // 삭제로 버튼이 사라지면 스크롤 위치를 유지한 채 제목으로 이동함
           event.preventDefault()
           const trigger = deleteTriggerRef.current
           if (trigger?.isConnected) trigger.focus()
-          else headingRef.current?.focus()
+          else headingRef.current?.focus({ preventScroll: true })
         }}
       />
     </main>
