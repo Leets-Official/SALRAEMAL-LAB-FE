@@ -14,7 +14,7 @@
     "typecheck": "tsc -b --pretty",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build",
-    "check": "npm run format:check && npm run lint && npm run build && npm run build-storybook"
+    "check": "pnpm run format:check && pnpm run lint && pnpm run build && pnpm run build-storybook"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",
@@ -53,7 +53,7 @@
   },
   "engines": {
     "node": ">=22.23.4 <23",
-    "npm": ">=10 <11"
+    "pnpm": "12.31.0"
   },
-  "packageManager": "npm@10.9.9"
+  "packageManager": "pnpm@12.31.0"
 }
