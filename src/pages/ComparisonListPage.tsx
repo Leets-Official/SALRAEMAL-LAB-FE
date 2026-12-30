@@ -6,7 +6,7 @@ import { ComparisonEmptyState } from '@/features/comparisons/components/Comparis
 import { DeleteComparisonDialog } from '@/features/comparisons/components/DeleteComparisonDialog'
 import { STATUS_LABEL } from '@/features/comparisons/constants'
 import { mockComparisons } from '@/features/comparisons/mock-comparisons'
-import type { ComparisonListItem, ComparisonStatus } from '@/features/comparisons/types'
+import type { ComparisonStatus } from '@/features/comparisons/types'
 import { cn } from '@/utils/cn'
 
 type ComparisonFilter = 'all' | ComparisonStatus
@@ -27,19 +27,35 @@ const CREATE_LINK_CLASS_NAME =
 
 export default function ComparisonListPage() {
   const [filter, setFilter] = useState<ComparisonFilter>('all')
-  const [deleteTarget, setDeleteTarget] = useState<ComparisonListItem | null>(null)
+  const [comparisons, setComparisons] = useState(mockComparisons)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
   const deleteTriggerRef = useRef<HTMLButtonElement>(null)
-  const comparisons = mockComparisons.filter(({ status }) => filter === 'all' || status === filter)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const filteredComparisons = comparisons.filter(
+    ({ status }) => filter === 'all' || status === filter,
+  )
+  const deleteTarget = comparisons.find(({ id }) => id === deleteTargetId)
+
+  const handleDeleteConfirm = () => {
+    setComparisons((current) => current.filter(({ id }) => id !== deleteTargetId))
+    setDeleteTargetId(null)
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-12">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-xl font-bold text-gray-900 md:text-2xl">내 비교 페이지</h1>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-xl font-bold text-gray-900 outline-none md:text-2xl"
+        >
+          내 비교 페이지
+        </h1>
         <Link className={cn(CREATE_LINK_CLASS_NAME, 'w-full md:w-auto')} to="/comparisons/edit">
           <span aria-hidden="true">+</span>새 비교 페이지
         </Link>
       </header>
-      {mockComparisons.length === 0 ? (
+      {comparisons.length === 0 ? (
         <ComparisonEmptyState
           title="아직 만든 비교 페이지가 없어요"
           description="새 비교 페이지를 만들어 상품들을 비교해 보세요."
@@ -67,20 +83,20 @@ export default function ComparisonListPage() {
               </Fragment>
             ))}
           </div>
-          {filter !== 'all' && comparisons.length === 0 ? (
+          {filter !== 'all' && filteredComparisons.length === 0 ? (
             <ComparisonEmptyState
               title={EMPTY_FILTER_TITLE[filter]}
               description="다른 상태를 선택해 확인해 보세요."
             />
           ) : (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {comparisons.map((comparison) => (
+              {filteredComparisons.map((comparison) => (
                 <li key={comparison.id}>
                   <ComparisonCard
                     comparison={comparison}
                     onDelete={(trigger) => {
                       deleteTriggerRef.current = trigger
-                      setDeleteTarget(comparison)
+                      setDeleteTargetId(comparison.id)
                     }}
                   />
                 </li>
@@ -90,16 +106,18 @@ export default function ComparisonListPage() {
         </>
       )}
       <DeleteComparisonDialog
-        open={deleteTarget !== null}
+        open={deleteTarget !== undefined}
         comparisonTitle={deleteTarget?.title ?? ''}
         onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null)
+          if (!open) setDeleteTargetId(null)
         }}
-        onConfirm={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
         onCloseAutoFocus={(event) => {
-          // DialogTrigger 미사용으로 포커스 직접 복귀
+          // DialogTrigger 미사용으로 포커스 직접 복귀, 삭제로 버튼이 사라지면 제목으로 이동함
           event.preventDefault()
-          deleteTriggerRef.current?.focus()
+          const trigger = deleteTriggerRef.current
+          if (trigger?.isConnected) trigger.focus()
+          else headingRef.current?.focus()
         }}
       />
     </main>
