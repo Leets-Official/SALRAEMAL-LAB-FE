@@ -42,6 +42,10 @@ export function DeleteComparisonDialog({
         className="flex min-h-[min(290px,calc(100dvh-2rem))] w-[495px] flex-col rounded-lg border border-gray-200 bg-white px-6 pt-5 pb-[26px]"
         overlayClassName="bg-black/40"
         onCloseAutoFocus={onCloseAutoFocus}
+        onFocus={(event) => {
+          // 비활성화된 삭제 버튼을 다시 누르면 모달 자체로 옮겨지는 포커스를 취소 버튼으로 되돌림
+          if (isDeleting && event.target === event.currentTarget) cancelRef.current?.focus()
+        }}
       >
         <DialogTitle className="border-b border-gray-200 pb-4 text-2xl font-bold text-gray-900">
           페이지 삭제 확인

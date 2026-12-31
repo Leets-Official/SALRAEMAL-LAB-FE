@@ -49,7 +49,10 @@ export const ListToEditAndBack: Story = {
     const editTitleAndReturn = async () => {
       await userEvent.type(canvas.getByRole('textbox', { name: '비교 제목' }), ' 미저장')
       await expect(canvas.getByRole('status').textContent).toBe(DIRTY)
-      await clickLink('← 내 비교 페이지')
+      // 상단 공통 링크와 이름이 같아 본문 영역으로 한정함
+      await userEvent.click(
+        within(canvas.getByRole('main')).getByRole('link', { name: '내 비교 페이지' }),
+      )
       await canvas.findByRole('heading', { level: 1, name: '내 비교 페이지' })
       const cards = canvas.getAllByRole('article')
       await expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
@@ -74,7 +77,7 @@ export const ListToEditAndBack: Story = {
     ])
     await editTitleAndReturn()
 
-    await clickLink('+ 새 비교 페이지')
+    await clickLink('새 비교 페이지')
     await expectEditPage('새 비교 페이지 만들기', ['', '', '', ''])
     await editTitleAndReturn()
 
