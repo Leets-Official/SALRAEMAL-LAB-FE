@@ -8,9 +8,10 @@ const ACTION_CLASS_NAME =
 export type ComparisonProductCardProps = {
   product: ComparisonProduct
   onEdit: (trigger: HTMLButtonElement) => void
+  onDelete: (trigger: HTMLButtonElement) => void
 }
 
-export function ComparisonProductCard({ product, onEdit }: ComparisonProductCardProps) {
+export function ComparisonProductCard({ product, onEdit, onDelete }: ComparisonProductCardProps) {
   const { name, price, url, imageUrl, imageFile } = product
   const imageSource = imageFile ?? imageUrl
 
@@ -45,7 +46,15 @@ export function ComparisonProductCard({ product, onEdit }: ComparisonProductCard
         >
           수정
         </Button>
-        <Button aria-label={`${name} 삭제`} className={ACTION_CLASS_NAME} disabled>
+        <Button
+          aria-label={`${name} 삭제`}
+          aria-haspopup="dialog"
+          className={ACTION_CLASS_NAME}
+          onClick={(event) => {
+            // 삭제 확인 버튼의 연속 클릭이 모달이 닫힌 뒤 다른 상품에 이어지는 것을 방지함
+            if (event.detail <= 1) onDelete(event.currentTarget)
+          }}
+        >
           삭제
         </Button>
       </div>

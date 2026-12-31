@@ -86,6 +86,12 @@ export const ProductForm: Story = {
     await userEvent.type(form.getByRole('textbox', { name: '가격' }), '50000{Enter}')
     await expectClosed(addTrigger)
     await expect(canvas.getByRole('heading', { name: '비교 상품 3개' })).toBeInTheDocument()
+
+    await userEvent.click(canvas.getByRole('button', { name: '상품 A 삭제' }))
+    const dialog = await body.findByRole('dialog', { name: '상품을 삭제하시겠습니까?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: '삭제' }))
+    await expectClosed(canvas.getByRole('button', { name: '상품 B 수정' }))
+    await expect(canvas.getByRole('heading', { name: '비교 상품 2개' })).toBeInTheDocument()
     await expect(title).toHaveValue('새 운동화 비교 미저장')
     await expect(canvas.getByRole('textbox', { name: '예산' })).toHaveValue('120,000원')
   },

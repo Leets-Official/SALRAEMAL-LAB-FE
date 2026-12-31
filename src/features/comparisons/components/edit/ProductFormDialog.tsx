@@ -149,7 +149,7 @@ function ProductForm({ product, onSubmit }: ProductFormProps) {
               {...register('price')}
               {...controlProps}
               inputMode="numeric"
-              placeholder="89,000원"
+              placeholder="가격"
               className={INPUT_CLASS_NAME}
             />
           )}

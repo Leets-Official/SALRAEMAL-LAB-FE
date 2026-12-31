@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import type { ComparisonProduct, ProductSubmission } from '../../types'
 import { ComparisonProductCard } from './ComparisonProductCard'
+import { DeleteProductDialog } from './DeleteProductDialog'
 import { ProductFormDialog } from './ProductFormDialog'
 
 type ProductFormTarget = { mode: 'create' } | { mode: 'edit'; product: ComparisonProduct }
@@ -17,6 +18,10 @@ export function ComparisonProductSection({ initialProducts }: ComparisonProductS
   const [formTarget, setFormTarget] = useState<ProductFormTarget | null>(null)
   const formTriggerRef = useRef<HTMLButtonElement>(null)
   const submittedRef = useRef(false)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
+  const deleteOriginRef = useRef<{ trigger: HTMLButtonElement; index: number }>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const deleteTarget = products.find(({ id }) => id === deleteTargetId)
 
   const openForm = (target: ProductFormTarget, trigger: HTMLButtonElement) => {
     formTriggerRef.current = trigger
@@ -40,6 +45,25 @@ export function ComparisonProductSection({ initialProducts }: ComparisonProductS
     setFormTarget(null)
   }
 
+  const handleDelete = () => {
+    setProducts((current) => current.filter(({ id }) => id !== deleteTargetId))
+    setDeleteTargetId(null)
+  }
+
+  const restoreDeleteFocus = (event: Event) => {
+    event.preventDefault()
+    const origin = deleteOriginRef.current
+    const list = listRef.current
+    if (!origin || !list) return
+    if (origin.trigger.isConnected) {
+      origin.trigger.focus()
+      return
+    }
+    // 삭제된 자리의 상품이나 마지막 상품으로 이동하고, 상품이 없으면 목록 끝의 추가 버튼으로 이동함
+    const lastProductIndex = Math.max(0, list.children.length - 2)
+    list.children[Math.min(origin.index, lastProductIndex)]?.querySelector('button')?.focus()
+  }
+
   return (
     <section aria-labelledby={headingId}>
       <div className="flex items-center justify-between gap-3">
@@ -54,12 +78,16 @@ export function ComparisonProductSection({ initialProducts }: ComparisonProductS
           + 상품 추가
         </Button>
       </div>
-      <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product) => (
+      <ul ref={listRef} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((product, index) => (
           <li key={product.id} className="min-w-0">
             <ComparisonProductCard
               product={product}
               onEdit={(trigger) => openForm({ mode: 'edit', product }, trigger)}
+              onDelete={(trigger) => {
+                deleteOriginRef.current = { trigger, index }
+                setDeleteTargetId(product.id)
+              }}
             />
           </li>
         ))}
@@ -85,6 +113,15 @@ export function ComparisonProductSection({ initialProducts }: ComparisonProductS
           event.preventDefault()
           formTriggerRef.current?.focus()
         }}
+      />
+      <DeleteProductDialog
+        open={deleteTarget !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTargetId(null)
+        }}
+        productName={deleteTarget?.name ?? ''}
+        onConfirm={handleDelete}
+        onCloseAutoFocus={restoreDeleteFocus}
       />
     </section>
   )

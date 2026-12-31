@@ -179,3 +179,79 @@ export const ProductImages: Story = {
     await expect(liveUrls()).toEqual([])
   },
 }
+
+export const DeleteProducts: Story = {
+  play: async ({ canvasElement }) => {
+    const created = spyOn(URL, 'createObjectURL')
+    const revoked = spyOn(URL, 'revokeObjectURL')
+    const { canvas, openForm, expectClosed, cardTexts } = setup(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const getButton = (name: string) => canvas.getByRole('button', { name })
+    const names = () => cardTexts().map(([name]) => name)
+    const openDelete = async (name: string) => {
+      await userEvent.click(getButton(`${name} 삭제`))
+      const dialog = await body.findByRole('dialog', { name: '상품을 삭제하시겠습니까?' })
+      await expect(dialog).toHaveAccessibleDescription(new RegExp(`'${name}'`))
+      const content = within(dialog)
+      const cancel = content.getByRole('button', { name: '취소' })
+      await waitFor(() => expect(cancel).toHaveFocus())
+      return { cancel, confirm: content.getByRole('button', { name: '삭제' }) }
+    }
+
+    const editTrigger = getButton('상품 B 수정')
+    let form = await openForm(editTrigger)
+    await userEvent.upload(
+      getFileInput(form.getByRole('button', { name: '이미지 선택 / 등록' })),
+      await createImageFile('b.png'),
+    )
+    const review = form.getByRole('group', { name: '리뷰 캡처' })
+    await userEvent.upload(
+      getFileInput(within(review).getByRole('button', { name: '캡처 붙여넣기' })),
+      await createImageFile('review.png'),
+    )
+    await userEvent.click(form.getByRole('button', { name: '등록 / 수정 완료' }))
+    await expectClosed(editTrigger)
+    const imageUrl = canvas.getByRole<HTMLImageElement>('img', { name: '상품 B 상품 이미지' }).src
+
+    const before = cardTexts()
+    await userEvent.click((await openDelete('상품 B')).cancel)
+    await expectClosed(getButton('상품 B 삭제'))
+    await openDelete('상품 B')
+    await userEvent.keyboard('{Escape}')
+    await expectClosed(getButton('상품 B 삭제'))
+    await expect(cardTexts()).toEqual(before)
+    await expect(revoked).not.toHaveBeenCalledWith(imageUrl)
+
+    await userEvent.dblClick((await openDelete('상품 A')).confirm)
+    await expectClosed(getButton('상품 B 수정'))
+    await expect(names()).toEqual(['상품 B', '상품 C'])
+    await expect(canvas.getByRole('heading', { name: '비교 상품 2개' })).toBeInTheDocument()
+    await expect(revoked).not.toHaveBeenCalledWith(imageUrl)
+
+    await userEvent.click((await openDelete('상품 C')).confirm)
+    await expectClosed(getButton('상품 B 수정'))
+    form = await openForm(getButton('상품 B 수정'))
+    await expect(form.getByRole('img', { name: '상품 이미지 미리보기' })).toBeInTheDocument()
+    await expect(form.getByRole('img', { name: '리뷰 캡처 미리보기' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await expectClosed(getButton('상품 B 수정'))
+
+    await openDelete('상품 B')
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+    const [, addTile] = canvas.getAllByRole('button', { name: '+ 상품 추가' })
+    if (!addTile) throw new Error('상품 추가 버튼이 없습니다.')
+    await expectClosed(addTile)
+    await expect(names()).toEqual([])
+    await expect(canvas.getByRole('heading', { name: '비교 상품 0개' })).toBeInTheDocument()
+    await expect(revoked.mock.calls.map(([url]) => url).sort()).toEqual(
+      created.mock.results.map(({ value }) => value as string).sort(),
+    )
+
+    form = await openForm(addTile)
+    await userEvent.type(form.getByRole('textbox', { name: '상품명' }), '새 상품')
+    await userEvent.type(form.getByRole('textbox', { name: '가격' }), '1000{Enter}')
+    await expectClosed(addTile)
+    await expect(names()).toEqual(['새 상품'])
+  },
+}
