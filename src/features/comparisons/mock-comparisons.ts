@@ -23,6 +23,6 @@ export const mockPurchaseConditions: Partial<Record<string, Omit<PurchaseConditi
 }
 
 export const mockComparisonProducts: ComparisonProduct[] = [
-  { id: 'a', name: '상품 A', price: 89000 },
-  { id: 'b', name: '상품 B', price: 119000 },
+  { id: 'a', name: '상품 A', price: 89000, url: '' },
+  { id: 'b', name: '상품 B', price: 119000, url: '' },
 ]

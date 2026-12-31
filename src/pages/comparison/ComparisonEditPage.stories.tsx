@@ -77,8 +77,17 @@ export const ProductForm: Story = {
       await expectClosed(trigger)
     }
 
-    await expect(title).toHaveValue('새 운동화 비교 미저장')
     await expect(canvas.getByRole('heading', { name: '비교 상품 2개' })).toBeInTheDocument()
+
+    const [addTrigger] = canvas.getAllByRole('button', { name: '+ 상품 추가' })
+    if (!addTrigger) throw new Error('상품 추가 버튼이 없습니다.')
+    const form = await openForm(addTrigger)
+    await userEvent.type(form.getByRole('textbox', { name: '상품명' }), '상품 C')
+    await userEvent.type(form.getByRole('textbox', { name: '가격' }), '50000{Enter}')
+    await expectClosed(addTrigger)
+    await expect(canvas.getByRole('heading', { name: '비교 상품 3개' })).toBeInTheDocument()
+    await expect(title).toHaveValue('새 운동화 비교 미저장')
+    await expect(canvas.getByRole('textbox', { name: '예산' })).toHaveValue('120,000원')
   },
 }
 

@@ -44,7 +44,10 @@ export default function ComparisonEditPage() {
           <ComparisonEditHeader title={comparison ? '비교 페이지 편집' : '새 비교 페이지 만들기'} />
           <PurchaseConditionsForm />
         </PurchaseConditionsProvider>
-        <ComparisonProductSection products={mockComparisonProducts} />
+        <ComparisonProductSection
+          key={`products-${comparison?.id ?? 'new'}`}
+          initialProducts={mockComparisonProducts}
+        />
       </main>
     </div>
   )
