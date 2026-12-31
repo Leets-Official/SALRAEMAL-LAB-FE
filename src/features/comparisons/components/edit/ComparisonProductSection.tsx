@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import type { ComparisonProduct, ProductFormValues } from '../../types'
+import type { ComparisonProduct, ProductSubmission } from '../../types'
 import { ComparisonProductCard } from './ComparisonProductCard'
 import { ProductFormDialog } from './ProductFormDialog'
 
@@ -24,7 +24,7 @@ export function ComparisonProductSection({ initialProducts }: ComparisonProductS
     setFormTarget(target)
   }
 
-  const handleSubmit = (values: ProductFormValues) => {
+  const handleSubmit = (values: ProductSubmission) => {
     // 모달이 닫히기 전 발생하는 연속 제출의 중복 등록을 방지함
     if (!formTarget || submittedRef.current) return
     submittedRef.current = true

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import {
@@ -13,21 +13,28 @@ import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/utils/cn'
 import { toProductFormInput } from '../../product-form'
+import { toProductImages } from '../../product-image'
 import { productFormSchema } from '../../schema'
-import type { ComparisonProduct, ProductFormInput, ProductFormValues } from '../../types'
+import type {
+  ComparisonProduct,
+  ProductFormInput,
+  ProductFormValues,
+  ProductImages,
+  ProductSubmission,
+} from '../../types'
+import {
+  ERROR_CLASS_NAME,
+  FOCUS_CLASS_NAME,
+  OUTLINE_BUTTON_CLASS_NAME,
+  PRIMARY_BUTTON_CLASS_NAME,
+} from './product-form-styles'
+import { ProductCaptureField, ProductMainImageField } from './ProductImageFields'
 
-const CAPTURE_TITLES = ['상품 상세정보 캡처', '리뷰 캡처']
 const UNAVAILABLE_MESSAGE = '아직 지원하지 않는 기능입니다.'
 
 const LABEL_CLASS_NAME = 'mb-[5px] block text-[12px] leading-4 font-bold'
 const INPUT_CLASS_NAME =
   'h-9 w-full min-w-0 rounded-[4px] border border-[#CCCCCC] bg-white px-3 text-[13px] placeholder:text-center placeholder:text-[#888888] focus-visible:outline-2 focus-visible:outline-[#242424] aria-invalid:border-red-700'
-const ERROR_CLASS_NAME = 'mt-1 text-[11px] leading-4 text-red-700'
-const BUTTON_CLASS_NAME = 'rounded-[4px] text-[12px] disabled:cursor-not-allowed'
-const FOCUS_CLASS_NAME =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#242424]'
-const PRIMARY_BUTTON_CLASS_NAME = cn(BUTTON_CLASS_NAME, 'bg-[#24272D] text-white')
-const OUTLINE_BUTTON_CLASS_NAME = cn(BUTTON_CLASS_NAME, 'border border-[#CCCCCC] bg-white')
 
 export type ProductFormDialogProps = {
   open: boolean
@@ -35,7 +42,7 @@ export type ProductFormDialogProps = {
   /** 수정 대상 상품으로, null이면 추가 모드임 */
   product: ComparisonProduct | null
   /** 검증을 통과한 값만 전달되며, 모달은 호출한 쪽에서 닫음 */
-  onSubmit: (values: ProductFormValues) => void
+  onSubmit: (values: ProductSubmission) => void
   onCloseAutoFocus?: (event: Event) => void
 }
 
@@ -69,7 +76,8 @@ export function ProductFormDialog({
 type ProductFormProps = Pick<ProductFormDialogProps, 'product' | 'onSubmit'>
 
 function ProductForm({ product, onSubmit }: ProductFormProps) {
-  const captureId = useId()
+  // 제출 전까지 상품에 반영하지 않는 임시 이미지 상태
+  const [images, setImages] = useState(() => toProductImages(product))
   const {
     register,
     handleSubmit,
@@ -79,8 +87,11 @@ function ProductForm({ product, onSubmit }: ProductFormProps) {
     defaultValues: toProductFormInput(product),
   })
 
+  const updateImages = (changes: Partial<ProductImages>) =>
+    setImages((current) => ({ ...current, ...changes }))
+
   return (
-    <form noValidate onSubmit={handleSubmit((values) => onSubmit(values))}>
+    <form noValidate onSubmit={handleSubmit((values) => onSubmit({ ...values, ...images }))}>
       <p className="mt-3.5 mb-[22px] text-[12px] leading-4 text-[#333333]">
         상품 URL로 기본 정보를 가져오세요.
       </p>
@@ -144,48 +155,24 @@ function ProductForm({ product, onSubmit }: ProductFormProps) {
           )}
         </Field>
       </div>
-      <div className="mt-4 flex items-start gap-[15px]">
-        <div className="flex h-[115px] w-[139px] shrink-0 items-center justify-center rounded-[4px] border border-[#C9C9C9] bg-[#F0F1F3] text-[11px] text-[#777777]">
-          상품 이미지
-        </div>
-        <Button
-          className={cn(OUTLINE_BUTTON_CLASS_NAME, 'mt-3.5 h-[38px] min-w-0 flex-1')}
-          title={UNAVAILABLE_MESSAGE}
-          disabled
-        >
-          이미지 선택 / 등록
-        </Button>
-      </div>
+      <ProductMainImageField
+        source={images.imageFile ?? images.imageUrl}
+        onChange={(imageFile) => updateImages({ imageFile, imageUrl: undefined })}
+      />
       <p className="mt-4 mb-2.5 text-[12px] leading-4 font-bold break-keep">
         상품 상세정보 및 리뷰는 캡처 후 Ctrl+V로 붙여넣어 주세요.
       </p>
       <div className="grid grid-cols-1 gap-x-[18px] gap-y-3 sm:grid-cols-2">
-        {CAPTURE_TITLES.map((title, index) => (
-          <div
-            key={title}
-            role="group"
-            aria-labelledby={`${captureId}-${index}`}
-            className="flex min-w-0 flex-col rounded-[4px] border border-[#CCCCCC] bg-[#F8F9FA] p-2.5"
-          >
-            <h3
-              id={`${captureId}-${index}`}
-              className="mb-2.5 text-[12px] leading-[14px] font-bold"
-            >
-              {title}
-            </h3>
-            {/* 제목 줄 수가 달라도 두 카드의 미리보기와 버튼을 하단 기준으로 정렬함 */}
-            <div className="mt-auto flex h-[53px] shrink-0 items-center justify-center rounded-[4px] border border-[#CCCCCC] bg-[#F0F1F3] text-[11px] text-[#888888]">
-              캡처 미리보기
-            </div>
-            <Button
-              className={cn(PRIMARY_BUTTON_CLASS_NAME, 'mt-1.5 h-[30px] w-full shrink-0')}
-              title={UNAVAILABLE_MESSAGE}
-              disabled
-            >
-              캡처 붙여넣기
-            </Button>
-          </div>
-        ))}
+        <ProductCaptureField
+          title="상품 상세정보 캡처"
+          file={images.detailCapture}
+          onChange={(detailCapture) => updateImages({ detailCapture })}
+        />
+        <ProductCaptureField
+          title="리뷰 캡처"
+          file={images.reviewCapture}
+          onChange={(reviewCapture) => updateImages({ reviewCapture })}
+        />
       </div>
       <p className="mt-2 text-[10px] leading-[14px] break-keep text-[#777777]">
         파일 선택으로도 첨부 가능 · 개인정보가 보이는 부분은 가려 주세요.

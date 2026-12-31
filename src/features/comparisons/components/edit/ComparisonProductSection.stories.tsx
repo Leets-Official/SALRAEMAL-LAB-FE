@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, waitFor, within } from 'storybook/test'
+import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test'
 import { ComparisonProductSection } from './ComparisonProductSection'
+import { createImageFile, getFileInput } from './story-images'
 
 const meta = {
   title: 'Comparisons/ComparisonProductSection',
@@ -111,5 +112,70 @@ export const EditOnlyTarget: Story = {
       'https://example.com/a',
     )
     await userEvent.keyboard('{Escape}')
+  },
+}
+
+export const ProductImages: Story = {
+  play: async ({ canvasElement }) => {
+    const created = spyOn(URL, 'createObjectURL')
+    const revoked = spyOn(URL, 'revokeObjectURL')
+    const liveUrls = () => {
+      const urls = new Set(created.mock.results.map(({ value }) => value as string))
+      for (const [url] of revoked.mock.calls) urls.delete(url)
+      return [...urls]
+    }
+    const { canvas, openForm, expectClosed } = setup(canvasElement)
+    const trigger = canvas.getByRole('button', { name: '상품 A 수정' })
+    const cardImage = () =>
+      canvas.queryByRole<HTMLImageElement>('img', { name: '상품 A 상품 이미지' })
+    const png = await createImageFile('a.png')
+    const replacement = await createImageFile('b.png', 20, 60)
+    const submit = async (form: Awaited<ReturnType<typeof openForm>>) => {
+      await userEvent.click(form.getByRole('button', { name: '등록 / 수정 완료' }))
+      await expectClosed(trigger)
+    }
+    const upload = async (form: Awaited<ReturnType<typeof openForm>>, file: File) => {
+      const button = form.getByRole('button', { name: '이미지 선택 / 등록' })
+      await userEvent.upload(getFileInput(button), file)
+      await form.findByRole('img', { name: '상품 이미지 미리보기' })
+    }
+
+    let form = await openForm(trigger)
+    await upload(form, png)
+    const review = form.getByRole('group', { name: '리뷰 캡처' })
+    await userEvent.upload(
+      getFileInput(within(review).getByRole('button', { name: '캡처 붙여넣기' })),
+      replacement,
+    )
+    await expect(cardImage()).toBeNull()
+    await submit(form)
+    await waitFor(() => expect(cardImage()?.naturalWidth).toBe(40))
+    await expect(canvas.getAllByRole('img')).toHaveLength(1)
+    await expect(liveUrls()).toEqual([cardImage()?.src])
+
+    form = await openForm(trigger)
+    await expect(form.getAllByRole('img').map((image) => image.getAttribute('alt'))).toEqual([
+      '상품 이미지 미리보기',
+      '리뷰 캡처 미리보기',
+    ])
+    await upload(form, replacement)
+    await userEvent.click(form.getByRole('button', { name: '리뷰 캡처 제거' }))
+    await userEvent.click(form.getByRole('button', { name: '취소' }))
+    await expectClosed(trigger)
+    await expect(cardImage()?.naturalWidth).toBe(40)
+    await expect(liveUrls()).toEqual([cardImage()?.src])
+
+    form = await openForm(trigger)
+    await expect(form.getByRole('img', { name: '리뷰 캡처 미리보기' })).toBeInTheDocument()
+    await upload(form, replacement)
+    await submit(form)
+    await waitFor(() => expect(cardImage()?.naturalWidth).toBe(20))
+    await expect(liveUrls()).toEqual([cardImage()?.src])
+
+    form = await openForm(trigger)
+    await userEvent.click(form.getByRole('button', { name: '상품 이미지 제거' }))
+    await submit(form)
+    await expect(cardImage()).toBeNull()
+    await expect(liveUrls()).toEqual([])
   },
 }
