@@ -1,13 +1,15 @@
 import { Button } from '@/components/ui/Button'
 import type { ComparisonProduct } from '../../types'
 
-const ACTIONS = ['수정', '삭제']
+const ACTION_CLASS_NAME =
+  'h-9 rounded border border-gray-300 bg-white text-xs text-gray-700 focus-visible:outline-2 focus-visible:outline-gray-900 disabled:cursor-not-allowed disabled:opacity-60'
 
 export type ComparisonProductCardProps = {
   product: ComparisonProduct
+  onEdit: (trigger: HTMLButtonElement) => void
 }
 
-export function ComparisonProductCard({ product }: ComparisonProductCardProps) {
+export function ComparisonProductCard({ product, onEdit }: ComparisonProductCardProps) {
   const { name, price } = product
 
   return (
@@ -18,16 +20,17 @@ export function ComparisonProductCard({ product }: ComparisonProductCardProps) {
       <h3 className="mt-3 text-sm font-bold break-words">{name}</h3>
       <p className="mt-1 mb-3 text-sm text-gray-700">{price.toLocaleString('ko-KR')}원</p>
       <div className="mt-auto grid grid-cols-2 gap-2">
-        {ACTIONS.map((action) => (
-          <Button
-            key={action}
-            aria-label={`${name} ${action}`}
-            className="h-9 rounded border border-gray-300 bg-white text-xs text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled
-          >
-            {action}
-          </Button>
-        ))}
+        <Button
+          aria-label={`${name} 수정`}
+          aria-haspopup="dialog"
+          className={ACTION_CLASS_NAME}
+          onClick={(event) => onEdit(event.currentTarget)}
+        >
+          수정
+        </Button>
+        <Button aria-label={`${name} 삭제`} className={ACTION_CLASS_NAME} disabled>
+          삭제
+        </Button>
       </div>
     </article>
   )

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Link, MemoryRouter } from 'react-router'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { mockComparisons } from '@/features/comparisons/mock-comparisons'
 import ComparisonEditPage from './ComparisonEditPage'
 
@@ -39,6 +39,46 @@ export const UnknownComparison: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument()
     await expect(canvas.queryByRole('form')).not.toBeInTheDocument()
+  },
+}
+
+export const ProductForm: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const openForm = async (trigger: HTMLElement) => {
+      await userEvent.click(trigger)
+      return within(await body.findByRole('dialog', { name: '상품 등록 · 수정' }))
+    }
+    const expectClosed = async (trigger: HTMLElement) => {
+      await waitFor(() => expect(body.queryByRole('dialog')).not.toBeInTheDocument())
+      await waitFor(() => expect(trigger).toHaveFocus())
+    }
+    const title = canvas.getByRole('textbox', { name: '비교 제목' })
+    await userEvent.type(title, ' 미저장')
+
+    for (const name of ['상품 A', '상품 B', '상품 A']) {
+      const trigger = canvas.getByRole('button', { name: `${name} 수정` })
+      const form = await openForm(trigger)
+      const nameInput = form.getByRole('textbox', { name: '상품명' })
+      await expect(nameInput).toHaveValue(name)
+      await userEvent.type(nameInput, ' 변경')
+      await userEvent.keyboard('{Escape}')
+      await expectClosed(trigger)
+    }
+
+    for (const trigger of canvas.getAllByRole('button', { name: '+ 상품 추가' })) {
+      const form = await openForm(trigger)
+      for (const input of form.getAllByRole('textbox')) {
+        await expect(input).toHaveValue('')
+        await userEvent.type(input, '1')
+      }
+      await userEvent.click(form.getByRole('button', { name: '취소' }))
+      await expectClosed(trigger)
+    }
+
+    await expect(title).toHaveValue('새 운동화 비교 미저장')
+    await expect(canvas.getByRole('heading', { name: '비교 상품 2개' })).toBeInTheDocument()
   },
 }
 
